@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公益帶路卡產生器</title>
+<meta name="claude:search" content="A mobile-first story card generator for a charity campaign. Visitors type a short story about why they care, pick a charity, upload a photo or choose a cute illustrated avatar, and the page instantly draws a shareable portrait card in orange and white, like an event badge or social sharing card. The card can be saved as an image.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--or:#EE4D2D;--or2:#FF7A3D;--ink:#2B1D18;--mut:#7A6A60;--bg:#FFF6EF;--card:#FFFFFF;--line:#F0DCCD;--chip:#FCE3DA}
+@media (prefers-color-scheme:dark){:root{--ink:#F6ECE6;--mut:#BBA89C;--bg:#1E1714;--card:#2A211D;--line:#3E312B;--chip:#4A2B22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;padding:20px 18px 26px}
+.top .pill{display:inline-block;background:#fff;color:var(--or);font-weight:700;font-size:12px;border-radius:99px;padding:2px 10px}
+.top h1{margin:8px 0 2px;font-size:28px;font-weight:900;letter-spacing:.02em}
+.top p{margin:0;font-size:14px;opacity:.95}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px 40px;display:grid;gap:18px}
+@media (min-width:860px){.wrap{grid-template-columns:400px 1fr;align-items:start}.prev{position:sticky;top:14px}}
+</style>
+<header class="top">
+  <span class="pill">蝦皮公益｜百元捐</span>
+  <h1>做一張你的帶路卡</h1>
+  <p>寫一句你為什麼在乎，選一間機構，就能產生專屬故事卡，分享給朋友接棒。</p>
+</header>
+
+<main class="wrap">
+<style>
+.prev{margin-top:-14px}
+.prev .frame{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 24px rgba(120,60,20,.15)}
+.prev img{display:block;width:100%;height:auto;border-radius:10px;aspect-ratio:4/5;background:#F6D9C6}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:0;border-radius:12px;padding:12px 10px;font-weight:700;cursor:pointer;min-height:46px}
+.btn.pri{background:var(--or);color:#fff}
+.btn.sec{background:var(--card);border:1.5px solid var(--or);color:var(--or)}
+.msg{font-size:12.5px;color:var(--mut);margin:8px 2px 0;min-height:18px}
+</style>
+<section class="prev" aria-label="帶路卡預覽">
+  <div class="frame"><img id="out" alt="你的帶路卡預覽"></div>
+  <div class="acts">
+    <button class="btn pri" id="save" type="button">儲存圖片</button>
+    <button class="btn sec" id="copy" type="button">複製分享文案</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+
+<style>
+.form{display:grid;gap:14px}
+.box{background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--line)}
+.box h2{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.box h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--or);color:#fff;font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:8px;cursor:pointer;font-weight:500}
+.tab[aria-pressed=true]{border-color:var(--or);background:var(--chip);color:var(--or);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.av{border:2px solid transparent;border-radius:14px;padding:4px;background:var(--bg);cursor:pointer}
+.av[aria-pressed=true]{border-color:var(--or)}
+.av img{width:100%;display:block;border-radius:10px}
+.av span{display:block;font-size:12px;text-align:center;color:var(--mut);padding-top:2px}
+.up{display:grid;place-items:center;border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;cursor:pointer;color:var(--mut);font-size:14px}
+.up input{display:none}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px;flex-wrap:wrap}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.in{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+.in:focus{outline:2px solid var(--or);border-color:transparent}
+textarea.in{min-height:84px;resize:vertical}
+.cnt{text-align:right;font-size:12px;color:var(--mut)}
+.orgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.org{display:flex;gap:8px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;cursor:pointer}
+.org[aria-pressed=true]{border-color:var(--or);background:var(--chip)}
+.org img{width:34px;height:34px;flex:none}
+.org small{display:block;color:var(--mut);font-size:11.5px;line-height:1.3}
+.org strong{display:block;font-size:13px;line-height:1.3}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.idea{border:0;background:var(--chip);color:var(--or);border-radius:99px;padding:5px 10px;font-size:12.5px;cursor:pointer;text-align:left}
+.note{font-size:12px;color:var(--mut);margin:0}
+</style>
+<section class="form">
+  <div class="box">
+    <h2><b>1</b>選你的頭像</h2>
+    <div class="tabs">
+      <button class="tab" type="button" id="tabIcon" aria-pressed="true">選可愛頭像</button>
+      <button class="tab" type="button" id="tabPhoto" aria-pressed="false">上傳照片</button>
+    </div>
+    <div id="paneIcon" class="grid"></div>
+    <div id="panePhoto" hidden>
+      <label class="up"><input type="file" id="file" accept="image/*">
+        <span id="upTxt">點這裡選一張照片<br><small>照片只在你的手機上處理，不會上傳</small></span></label>
+      <div class="row">風格：
+        <div class="seg"><button type="button" id="stArt" aria-pressed="true">插畫風</button><button type="button" id="stRaw" aria-pressed="false">原圖</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><b>2</b>你的名字</h2>
+    <label class="f" for="name">暱稱就可以，會印在卡片上</label>
+    <input class="in" id="name" maxlength="10" value="小安" autocomplete="nickname">
+  </div>
+
+  <div class="box">
+    <h2><b>3</b>你想帶大家認識哪間機構？</h2>
+    <div class="orgs" id="orgs"></div>
+    <p class="note" style="margin-top:8px">＊機構 logo 為示意圖示，正式上線換成各機構授權 logo。</p>
+  </div>
+
+  <div class="box">
+    <h2><b>4</b>一句話說你的故事</h2>
+    <label class="f" for="story">你為什麼在乎？最多 40 字</label>
+    <textarea class="in" id="story" maxlength="40">本來只是去收容所看看，結果牠一路跟著我。不是我選牠，是牠選了我。</textarea>
+    <div class="cnt"><span id="cnt">0</span>/40</div>
+    <div class="ideas" id="ideas" aria-label="故事靈感"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const ORGS=[
+ {id:'paw',name:'台灣懷生相信動物協會',tag:'流浪動物',c:'#F28C38',ideas:['不是我選牠，是牠選了我。','牠讓我知道，等待一個家有多久。']},
+ {id:'nose',name:'紅鼻子醫生',tag:'病童陪伴',c:'#E53935',ideas:['小丑醫生來了，孩子笑到忘了哭。','住院的日子，也可以有笑聲。']},
+ {id:'home',name:'家扶基金會',tag:'弱勢兒少',c:'#F2A33A',ideas:['小時候有人幫過我，現在換我當別人的阿姨。','每個孩子都值得一個好的開始。']},
+ {id:'hand',name:'伊甸基金會',tag:'身心障礙',c:'#2E9C6A',ideas:['不是他們做不到，是需要多一點時間。','一起陪他走出門，看看外面。']},
+ {id:'star',name:'唐氏症基金會',tag:'唐氏症家庭',c:'#3F7FD6',ideas:['他的笑容，是我見過最純粹的。','慢一點沒關係，我們陪你。']},
+ {id:'leaf',name:'臺灣野灣',tag:'野生動物',c:'#3F9A4E',ideas:['救一隻受傷的猴子，也是救我們的山。','牠們回到山裡，才是真正的家。']}
+];
+const ICON={
+ paw:'<circle cx="24" cy="29" r="8"/><circle cx="14" cy="18" r="4"/><circle cx="21" cy="12" r="4"/><circle cx="29" cy="12" r="4"/><circle cx="35" cy="18" r="4"/>',
+ nose:'<circle cx="24" cy="24" r="12" fill="#fff" opacity=".35"/><circle cx="24" cy="24" r="8"/><circle cx="21" cy="21" r="2.4" fill="#fff"/>',
+ home:'<path d="M10 24 24 12l14 12v13H10z"/><rect x="20" y="28" width="8" height="9" fill="#fff"/><path d="M24 22c-2-3-6-1-4 2l4 3 4-3c2-3-2-5-4-2z" fill="#fff"/>',
+ hand:'<path d="M14 26c0-5 5-9 10-5 5-4 10 0 10 5 0 6-10 12-10 12S14 32 14 26z"/><path d="M8 30c4 0 6 2 9 5h14c3-3 5-5 9-5" stroke-width="3" fill="none"/>',
+ star:'<path d="m24 9 4.5 9.2 10.1 1.5-7.3 7.1 1.7 10L24 32l-9 4.8 1.7-10-7.3-7.1 10.1-1.5z"/>',
+ leaf:'<path d="M12 36C12 20 22 11 37 11c0 15-9 25-25 25z"/><path d="M14 34 30 18" stroke="#fff" stroke-width="2.4" fill="none"/>'
+};
+function logoSVG(o){return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${o.c}"/><g fill="#fff" stroke="#fff">${ICON[o.id]}</g></svg>`}
+
+/* cute avatars: flat, round, friendly */
+function face(skin,hair,extra,bg,body){return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="160" cy="40" r="44" fill="#fff" opacity=".35"/>${body}<circle cx="100" cy="92" r="46" fill="${skin}"/>${hair}<circle cx="82" cy="96" r="5" fill="#2B1D18"/><circle cx="118" cy="96" r="5" fill="#2B1D18"/><circle cx="72" cy="110" r="7" fill="#F49A8A" opacity=".7"/><circle cx="128" cy="110" r="7" fill="#F49A8A" opacity=".7"/><path d="M88 114q12 10 24 0" stroke="#2B1D18" stroke-width="4" fill="none" stroke-linecap="round"/>${extra}</svg>`}
+const AV=[
+ {k:'girl',l:'女生',svg:face('#FBD9BF','<path d="M54 96c-6-40 22-58 46-58s52 18 46 58c-6-22-24-34-46-34S60 74 54 96z" fill="#3A2A22"/><path d="M54 92c-4 30 0 50 8 62l10-40z M146 92c4 30 0 50-8 62l-10-40z" fill="#3A2A22"/>','','#F9CDB6','<path d="M40 200c4-40 30-58 60-58s56 18 60 58z" fill="#EE4D2D"/>')},
+ {k:'boy',l:'男生',svg:face('#F6CFAE','<path d="M56 88c0-34 22-48 44-48s46 12 44 48c-10-16-26-22-44-22S64 72 56 88z" fill="#2B2320"/>','','#CFE3F2','<path d="M40 200c4-40 30-58 60-58s56 18 60 58z" fill="#3F7FD6"/>')},
+ {k:'kid',l:'小孩',svg:face('#FCDCC4','<path d="M60 84c4-30 24-40 40-40s38 10 40 40c-10-10-24-14-40-14s-30 4-40 14z" fill="#5A3A28"/><circle cx="100" cy="44" r="10" fill="#5A3A28"/>','<circle cx="100" cy="104" r="8" fill="#E53935"/>','#FFE7A8','<path d="M46 200c4-36 26-54 54-54s50 18 54 54z" fill="#F2A33A"/>')},
+ {k:'grandma',l:'阿嬤',svg:face('#F3CFB3','<path d="M56 92c-2-34 20-50 44-50s48 16 44 50c-8-18-24-26-44-26S62 74 56 92z" fill="#D9D4CF"/><circle cx="100" cy="42" r="16" fill="#D9D4CF"/>','<circle cx="82" cy="96" r="10" fill="none" stroke="#7A5A48" stroke-width="3"/><circle cx="118" cy="96" r="10" fill="none" stroke="#7A5A48" stroke-width="3"/><path d="M92 96h16" stroke="#7A5A48" stroke-width="3"/>','#E8DDF5','<path d="M40 200c4-40 30-58 60-58s56 18 60 58z" fill="#8E6BBF"/>')},
+ {k:'dog',l:'狗狗',svg:`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><rect width="200" height="200" fill="#F6D9B8"/><circle cx="40" cy="160" r="40" fill="#fff" opacity=".3"/><ellipse cx="100" cy="166" rx="56" ry="40" fill="#D99A5B"/><ellipse cx="56" cy="80" rx="20" ry="36" fill="#9A5B32" transform="rotate(20 56 80)"/><ellipse cx="144" cy="80" rx="20" ry="36" fill="#9A5B32" transform="rotate(-20 144 80)"/><circle cx="100" cy="100" r="48" fill="#E2AA6C"/><ellipse cx="100" cy="122" rx="26" ry="20" fill="#F6E2C8"/><circle cx="82" cy="94" r="6" fill="#2B1D18"/><circle cx="118" cy="94" r="6" fill="#2B1D18"/><ellipse cx="100" cy="112" rx="9" ry="6" fill="#2B1D18"/><path d="M92 124q8 8 16 0" stroke="#2B1D18" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M98 130q2 12 8 0" fill="#F07A7A"/></svg>`},
+ {k:'cat',l:'貓咪',svg:`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><rect width="200" height="200" fill="#DDEBD9"/><circle cx="164" cy="40" r="40" fill="#fff" opacity=".35"/><ellipse cx="100" cy="170" rx="54" ry="38" fill="#9A9A9A"/><path d="M58 70 52 28l36 22zM142 70l6-42-36 22z" fill="#8A8A8A"/><circle cx="100" cy="100" r="48" fill="#A8A8A8"/><path d="M80 60q20-10 40 0" stroke="#7A7A7A" stroke-width="6" fill="none"/><ellipse cx="82" cy="98" rx="6" ry="8" fill="#2B1D18"/><ellipse cx="118" cy="98" rx="6" ry="8" fill="#2B1D18"/><path d="M95 112h10l-5 6z" fill="#F07A9A"/><path d="M100 118q-6 8-12 4M100 118q6 8 12 4" stroke="#2B1D18" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 112h-22M60 120h-20M140 112h22M140 120h20" stroke="#fff" stroke-width="2.5"/></svg>`}
+];
+
+const $=id=>document.getElementById(id);
+const state={mode:'icon',av:0,photo:null,art:true,org:0};
+const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src})}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* build pickers */
+AV.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='av';b.setAttribute('aria-pressed',i===0);b.innerHTML=`<img alt="" src="${svgUrl(a.svg)}"><span>${a.l}</span>`;b.onclick=()=>{state.av=i;state.mode='icon';[...$('paneIcon').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));draw()};$('paneIcon').appendChild(b)});
+ORGS.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='org';b.setAttribute('aria-pressed',i===0);b.innerHTML=`<img alt="" src="${svgUrl(logoSVG(o))}"><span><strong>${o.name}</strong><small>${o.tag}</small></span>`;b.onclick=()=>{state.org=i;[...$('orgs').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));ideas();draw()};$('orgs').appendChild(b)});
+function ideas(){const box=$('ideas');box.innerHTML='';ORGS[state.org].ideas.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='idea';b.textContent='💡 '+t;b.onclick=()=>{$('story').value=t;count();draw()};box.appendChild(b)})}
+function setTab(m){$('tabIcon').setAttribute('aria-pressed',m==='icon');$('tabPhoto').setAttribute('aria-pressed',m==='photo');$('paneIcon').hidden=m!=='icon';$('panePhoto').hidden=m!=='photo';state.mode=(m==='photo'&&state.photo)?'photo':'icon';draw()}
+$('tabIcon').onclick=()=>setTab('icon');$('tabPhoto').onclick=()=>setTab('photo');
+$('stArt').onclick=()=>{state.art=true;$('stArt').setAttribute('aria-pressed',true);$('stRaw').setAttribute('aria-pressed',false);draw()};
+$('stRaw').onclick=()=>{state.art=false;$('stArt').setAttribute('aria-pressed',false);$('stRaw').setAttribute('aria-pressed',true);draw()};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);loadImg(u).then(im=>{state.photo=im;state.mode='photo';$('upTxt').innerHTML='已選好照片 ✓<br><small>點這裡換一張</small>';draw()}).catch(()=>msg('這張照片讀不出來，換一張試試'))};
+function count(){$('cnt').textContent=[...$('story').value].length}
+$('story').oninput=()=>{count();draw()};$('name').oninput=()=>draw();
+function msg(t){$('msg').textContent=t}
+
+/* illustration-style filter: smooth + posterize + warm */
+function stylize(src,S){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const s=Math.min(src.width,src.height);
+ x.filter='blur(1.2px) saturate(1.35) contrast(1.08)';x.drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,0,0,S,S);x.filter='none';
+ const d=x.getImageData(0,0,S,S),p=d.data,L=6;for(let i=0;i<p.length;i+=4){for(let k=0;k<3;k++){p[i+k]=Math.round(Math.round(p[i+k]/255*(L-1))/(L-1)*255)}p[i]=Math.min(255,p[i]+10);p[i+2]=Math.max(0,p[i+2]-6)}
+ x.putImageData(d,0,0);return c}
+
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function wrap(x,t,max){const out=[];let line='';for(const ch of t){const tt=line+ch;if(x.measureText(tt).width>max&&line){out.push(line);line=ch}else line=tt}if(line)out.push(line);return out}
+const F='"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif';
+
+let busy=0;
+async function draw(){const my=++busy;
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const o=ORGS[state.org];
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#F0592F');g.addColorStop(1,'#FF8A45');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(W-80,H-120,300,0,7);x.fill();
+ // vertical slogan
+ x.save();x.translate(150,H-120);x.rotate(-Math.PI/2);x.fillStyle='#2B1D18';x.font=`900 118px ${F}`;x.fillText('我是公益帶路人',0,0);x.restore();
+ // top pill
+ rr(x,60,60,330,84,42);x.fillStyle='#fff';x.fill();x.fillStyle='#EE4D2D';x.font=`900 38px ${F}`;x.fillText('蝦皮公益',96,116);x.fillStyle='#2B1D18';x.font=`500 30px ${F}`;x.fillText('｜百元捐',256,114);
+ x.fillStyle='#2B1D18';x.font=`900 40px ${F}`;x.textAlign='right';x.fillText('#公益帶路人',W-60,116);x.textAlign='left';
+ // lanyard
+ x.fillStyle='#2B1D18';x.fillRect(612,0,44,230);rr(x,598,214,72,90,30);x.lineWidth=16;x.strokeStyle='#2B1D18';x.stroke();
+ // badge
+ const BX=250,BY=280,BW=780,BH=930;x.save();x.shadowColor='rgba(80,30,10,.35)';x.shadowBlur=40;x.shadowOffsetY=14;rr(x,BX,BY,BW,BH,44);x.fillStyle='#fff';x.fill();x.restore();
+ rr(x,BX+BW/2-70,BY+34,140,26,13);x.fillStyle='#DADDE2';x.fill();
+ x.fillStyle='#EE4D2D';x.font=`900 34px ${F}`;x.textAlign='center';x.fillText('我帶你看見，換你帶下一位',BX+BW/2,BY+112);
+ // avatar
+ const AS=360,AX=BX+(BW-AS)/2,AY=BY+140;let src;
+ try{if(state.mode==='photo'&&state.photo){src=state.art?stylize(state.photo,AS):state.photo}else{src=await loadImg(svgUrl(AV[state.av].svg))}}catch(e){}
+ if(my!==busy)return;
+ x.save();rr(x,AX,AY,AS,AS,36);x.clip();x.fillStyle='#F6D9C6';x.fillRect(AX,AY,AS,AS);
+ if(src){const s=Math.min(src.width,src.height);x.drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,AX,AY,AS,AS)}x.restore();
+ // org logo badge
+ const lg=await loadImg(svgUrl(logoSVG(o)));if(my!==busy)return;
+ x.save();x.shadowColor='rgba(0,0,0,.2)';x.shadowBlur=18;x.beginPath();x.arc(AX+AS-10,AY+AS-10,66,0,7);x.fillStyle='#fff';x.fill();x.restore();x.drawImage(lg,AX+AS-66,AY+AS-66,112,112);
+ // tag + name
+ const name=($('name').value.trim()||'帶路人').slice(0,10);
+ x.font=`700 30px ${F}`;const tw=x.measureText(o.tag).width+44;rr(x,BX+BW/2-tw/2,AY+AS+30,tw,50,25);x.fillStyle='#FCE3DA';x.fill();x.fillStyle='#A8301A';x.fillText(o.tag,BX+BW/2,AY+AS+66);
+ x.fillStyle='#2B1D18';x.font=`900 64px ${F}`;x.fillText(name,BX+BW/2,AY+AS+152);
+ // story
+ const st=($('story').value.trim()||'寫下一句你為什麼在乎。');x.font=`700 36px ${F}`;let lines=wrap(x,'「'+st+'」',BW-120).slice(0,3);
+ x.fillStyle='#3B2A20';lines.forEach((l,i)=>x.fillText(l,BX+BW/2,AY+AS+214+i*50));
+ // org line
+ x.fillStyle='#EE4D2D';x.font=`700 32px ${F}`;x.fillText('我帶你認識：'+o.name+' →',BX+BW/2,BY+BH-42);x.textAlign='left';
+ // bottom pill
+ x.font=`900 38px ${F}`;const pt='蝦皮公益・百元就能一起支持';const pw=x.measureText(pt).width+90;rr(x,(W-pw)/2+110,H-118,pw,74,37);x.fillStyle='#2B1D18';x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText(pt,(W)/2+110,H-68);x.textAlign='left';
+ c.toBlob(b=>{if(my!==busy||!b)return;state.blob=b;const u=URL.createObjectURL(b);const old=$('out').src;$('out').src=u;if(old.startsWith('blob:'))URL.revokeObjectURL(old)},'image/png');
+}
+
+/* save + copy */
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+$('save').onclick=async()=>{if(!state.blob)return;const fn='公益帶路卡.png';
+ if(dl){try{await dl.save({filename:fn,data:state.blob});msg('已送出儲存，請在跳出的視窗確認。');return}catch(e){}}
+ const a=document.createElement('a');a.href=$('out').src;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+ msg('已下載圖片。若沒有反應，長按上方卡片圖片即可儲存。')};
+$('copy').onclick=async()=>{const o=ORGS[state.org];const t=`我是公益帶路人 ${$('name').value.trim()}：「${$('story').value.trim()}」\n我帶你認識 ${o.name}，百元就能一起支持。換你帶下一位！\n#公益帶路人 #蝦皮公益`;
+ try{await navigator.clipboard.writeText(t);msg('分享文案已複製，貼到 IG 或 FB 就好。')}catch(e){msg('這裡無法自動複製，請手動選取：'+t)}};
+
+ideas();count();
+(document.fonts?document.fonts.load(`900 40px "Noto Sans TC"`).catch(()=>{}):Promise.resolve()).then(()=>document.fonts.ready).then(draw,draw);
+</script>
+</body>
+</html>
